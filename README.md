@@ -17,6 +17,31 @@ job description
    -> report shown in the UI
 ```
 
+## Workflow
+
+```mermaid
+flowchart TD
+    A[Upload resume<br/>PDF, DOCX or TXT] --> B[Extract text]
+    B --> C[Split into chunks<br/>500 chars, 50 overlap]
+    C --> D[Embed chunks]
+    D --> E[(Chroma vector store<br/>in memory)]
+    F[Paste job description] --> G[Retrieve top 6<br/>most similar chunks]
+    E --> G
+    G --> H[Prompt + LLM<br/>structured output]
+    H --> I[Validated ResumeReport<br/>score, verdict, skills, concerns]
+    I --> J[Streamlit UI shows the report]
+```
+
+1. **Upload:** the user adds a resume (PDF, DOCX or TXT) and pastes a job description.
+2. **Extract:** the file is read into plain text.
+3. **Chunk:** the text is split into overlapping pieces so no sentence is cut off from its context.
+4. **Embed and store:** each chunk becomes a vector and is stored in an in-memory Chroma index.
+5. **Retrieve:** the job description is embedded, and the 6 closest resume chunks are fetched.
+6. **Analyze:** those chunks and the job description go into a prompt, and the LLM returns a report that matches a Pydantic schema.
+7. **Display:** Streamlit shows the score, verdict, matched and missing skills, concerns and recommendations.
+
+## Design choices
+
 | Step | Choice |
 |------|--------|
 | Chunking | `RecursiveCharacterTextSplitter`, 500 chars, 50 overlap |
@@ -41,8 +66,8 @@ job description
 Requires Python 3.10+.
 
 ```bash
-git clone https://github.com/yash-jain06/ai-resume-screener.git
-cd <repo-name>
+git clone https://github.com/Yash-jain06/ai-resume-screener.git
+cd ai-resume-screener
 
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
